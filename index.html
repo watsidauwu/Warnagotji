@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffd3e4" />
+    <meta
+      name="description"
+      content="warnagotji: น้องตัวจิ๋วช่วยฟังเสียงอันตราย เว็บแอปแจ้งเตือนเสียงสำคัญด้วยภาพและการสั่น"
+    />
+    <title>warnagotji</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="hd">
+        <h1>warnagotji</h1>
+        <p>น้องตัวจิ๋วช่วยฟังเสียงอันตรายให้นะ</p>
+      </header>
+      <div class="stage">
+        <canvas
+          id="dev"
+          width="108"
+          height="104"
+          role="img"
+          aria-label="เครื่อง warnagotji และน้องบนหน้าจอ"
+        ></canvas>
+        <span class="tip">แตะน้องได้นะ</span>
+      </div>
+
+      <section class="dialog pxbox" id="dialog" aria-live="polite">
+        <span class="who" id="who">โกจิ</span>
+        <p id="say">สวัสดี~ แตะปุ่ม "ฟังเสียง" ให้เราช่วยฟังเสียงรอบตัวนะ</p>
+        <button class="pbtn ack" id="ack" type="button" hidden>รับทราบ ขอบใจนะ</button>
+      </section>
+
+      <nav class="pad" aria-label="ปุ่มควบคุม">
+        <button class="pbtn" id="listenBtn" type="button">
+          <canvas class="ic" id="icMic" width="12" height="12"></canvas><span id="listenTxt">ฟังเสียง</span>
+        </button>
+        <button class="pbtn" id="testBtn" type="button" aria-pressed="false" aria-controls="pTest">
+          <canvas class="ic" id="icTest" width="12" height="12"></canvas>ทดสอบ
+        </button>
+        <button class="pbtn" id="decoBtn" type="button" aria-pressed="false" aria-controls="pDeco">
+          <canvas class="ic" id="icDeco" width="12" height="12"></canvas>แต่งเครื่อง
+        </button>
+      </nav>
+
+      <section class="panel pxbox" id="pTest" hidden aria-label="เสียงทดสอบ">
+        <h2>ลองเปิดเสียงให้น้องฟัง</h2>
+        <div class="grid" id="tests"></div>
+        <div class="row">
+          <button class="pbtn small" id="stopTest" type="button">หยุดเสียงทดสอบ</button>
+          <label class="tog"><input type="checkbox" id="spkOn" checked /> เล่นออกลำโพงด้วย</label>
+        </div>
+        <div class="row">
+          <label class="lab" for="fileIn">หรือเปิดไฟล์เสียงของเรา</label
+          ><input id="fileIn" type="file" accept="audio/*" />
+        </div>
+        <p class="note">เสียงทดสอบส่งเข้าหูน้องโดยตรง เลยใช้ได้แม้ไม่มีไมค์</p>
+      </section>
+
+      <section class="panel pxbox" id="pDeco" hidden aria-label="แต่งเครื่อง">
+        <h2>แต่งเครื่องของเรา</h2>
+        <div class="row">
+          <label class="lab" for="nameIn">ชื่อน้อง</label
+          ><input class="namein" id="nameIn" maxlength="14" value="โกจิ" />
+        </div>
+        <div>
+          <div class="lab">ทรงเครื่อง</div>
+          <div class="grid" id="shapes" style="grid-template-columns: repeat(4, 1fr)"></div>
+        </div>
+        <div>
+          <div class="lab">สีเครื่อง</div>
+          <div class="swatches" id="colors"></div>
+        </div>
+        <div>
+          <div class="lab">ที่ห้อย</div>
+          <div class="grid3" id="charms"></div>
+        </div>
+        <div class="row">
+          <label class="tog"><input type="checkbox" id="wingsOn" /> ใส่ปีกนางฟ้า</label>
+          <label class="tog"><input type="checkbox" id="sfxOn" checked /> เสียงน่ารักตอนเตือน</label>
+        </div>
+      </section>
+
+      <div class="stats" aria-label="สถิติ">
+        <span id="stHearts">♥ 0</span><span id="stHeard">ได้ยินแล้ว 0 ครั้ง</span>
+      </div>
+      <button class="more" id="moreBtn" type="button" aria-expanded="false" aria-controls="details">
+        เปิดข้อมูลละเอียด ▼
+      </button>
+    </main>
+
+    <section class="details" id="details" aria-label="ข้อมูลละเอียด" hidden>
+      <h2>ข้อมูลละเอียด</h2>
+
+      <div class="card pxbox" aria-label="ตั้งค่าการตรวจจับ">
+        <h3>ตั้งค่าการตรวจจับ</h3>
+        <div class="row" style="margin-bottom: 12px">
+          <label class="lab" for="sens">ความไว</label
+          ><input id="sens" type="range" min="0" max="1" step="0.05" value="0.5" /><span
+            id="sensTxt"
+            style="font-weight: 600"
+            >ปานกลาง</span
+          >
+        </div>
+        <div class="lab" style="margin-bottom: 4px">เสียงที่ให้น้องเตือน</div>
+        <div class="checks" id="kindChecks" style="margin-bottom: 12px"></div>
+        <div class="row">
+          <label class="lab" for="flashMode">พื้นหลังตอนเตือน</label>
+          <select id="flashMode">
+            <option value="slow">กะพริบช้า</option>
+            <option value="steady">สีนิ่ง</option>
+          </select>
+          <label class="tog"><input type="checkbox" id="vibOn" checked /> สั่นเตือน</label>
+        </div>
+      </div>
+
+      <div class="card pxbox viz" aria-label="สเปกตรัมเสียงสด">
+        <h3>หูของน้อง: สเปกตรัมสด (FFT)</h3>
+        <canvas id="spec"></canvas>
+        <canvas id="sgram"></canvas>
+        <p class="cap">
+          บน: ความแรงของแต่ละความถี่ตอนนี้ (100 Hz ถึง 8 kHz สเกลลอการิทึม)
+          แถบสีด้านล่างคือช่วงความถี่ของเสียงแต่ละชนิด ล่าง: สเปกโตรแกรม ความถี่เทียบกับเวลา ยิ่งสว่างยิ่งดัง
+        </p>
+        <p class="readout">
+          <span>ความถี่เด่น <b id="rdFreq">—</b></span
+          ><span>ระดับเสียง <b id="rdLevel">—</b></span
+          ><span>เสียงพื้นหลัง <b id="rdFloor">—</b></span
+          ><span>ความเป็นโทนเดี่ยว <b id="rdProm">—</b></span>
+        </p>
+      </div>
+
+      <div class="card pxbox" aria-label="ความมั่นใจ">
+        <h3>ความมั่นใจในการตรวจจับ</h3>
+        <div class="meters" id="meters"></div>
+        <p class="cap">ขีดดำคือเกณฑ์ที่น้องจะเตือน ปรับได้ด้วยตัวเลื่อนความไว</p>
+      </div>
+
+      <div class="card pxbox" aria-label="ประวัติ">
+        <h3>ประวัติการเตือน</h3>
+        <ul class="log" id="log">
+          <li class="empty">ยังไม่มีการเตือน</li>
+        </ul>
+      </div>
+
+      <div class="card pxbox" aria-label="หลักการทำงาน">
+        <h3>น้องรู้ได้ยังไงว่าเป็นเสียงอะไร</h3>
+        <div class="how">
+          <div>
+            <h4>1. ฟังทีละช่วงสั้นๆ</h4>
+            <p>
+              ไมค์ส่งเสียงเข้ามา ตัดเป็นช่วง 4096 ตัวอย่าง (ประมาณ 0.085 วินาทีที่ 48 kHz) วิเคราะห์ทุก 0.04
+              วินาที ปิดตัวลดเสียงรบกวนของเบราว์เซอร์ เพราะมันกดเสียงเตือนที่เป็นโทนคงที่ทิ้ง
+            </p>
+          </div>
+          <div>
+            <h4>2. FFT แยกความถี่</h4>
+            <p>
+              แปลงสัญญาณเวลาเป็นสเปกตรัม แต่ละช่องกว้าง <code>fs/N</code> ≈ 11.7 Hz
+              หาความถี่ที่แรงสุดและวัดว่าเด่นกว่ารอบข้างกี่ dB เสียงเตือนเป็นโทนเดี่ยวจึงเด่นมาก
+              เสียงพูดกับลมกระจายหลายความถี่
+            </p>
+          </div>
+          <div>
+            <h4>3. ดูรูปแบบตามเวลา</h4>
+            <p>
+              ไฟไหม้ = บี๊บซ้ำ 2.6–4.5 kHz · ไซเรน = โทนต่อเนื่องไล่ระดับหรือสลับสูงต่ำ 0.4–2 kHz · กริ่ง =
+              โทนที่ค่อยๆ จางและเปลี่ยนระดับ · แตร = โทนคงที่ต่ำ 250–700 Hz มีฮาร์มอนิก · เสียงดัง =
+              ระดับเสียงพุ่งทันที
+            </p>
+          </div>
+          <div>
+            <h4>4. เปลี่ยนเสียงเป็นภาพ</h4>
+            <p>
+              เมื่อความมั่นใจเกินเกณฑ์ น้องขึ้นไอคอนกลางจอ บอกชนิดเสียงในกล่องข้อความ พื้นหลังกะพริบช้ากว่า 3
+              ครั้งต่อวินาที และสั่นเป็นจังหวะต่างกันบน Android
+            </p>
+          </div>
+        </div>
+        <ul class="limits">
+          <li>
+            เป็นต้นแบบเพื่อการศึกษา ไม่ใช่อุปกรณ์ความปลอดภัยที่ผ่านการรับรอง ห้ามใช้แทนเครื่องเตือนไฟไหม้จริง
+          </li>
+          <li>เสียงเพลง ริงโทน หรือเสียงบี๊บอื่นๆ อาจถูกเข้าใจผิดเป็นกริ่ง แตร หรือสัญญาณเตือน</li>
+          <li>เสียงดังกะทันหันจับได้เมื่อดังกว่าเสียงรอบข้างประมาณ 17 dB ขึ้นไป</li>
+          <li>ตอนน้องเล่นเสียงเตือนน่ารักๆ น้องจะหยุดฟังแป๊บนึง จะได้ไม่ได้ยินเสียงตัวเอง</li>
+          <li>
+            ใช้ไมค์บนมือถือได้เมื่อเปิดผ่าน https และต้องเปิดหน้านี้ค้างไว้ให้จอตื่นอยู่ การสั่นใช้ได้บน
+            Android (Chrome) iPhone ไม่รองรับการสั่นจากเว็บ
+          </li>
+        </ul>
+      </div>
+      <button class="pbtn" id="lessBtn" type="button" style="justify-self: center; padding: 10px 22px">
+        ปิดข้อมูลละเอียด ▲
+      </button>
+    </section>
+
+    <script src="js/core.js"></script>
+    <script src="js/pixel.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
